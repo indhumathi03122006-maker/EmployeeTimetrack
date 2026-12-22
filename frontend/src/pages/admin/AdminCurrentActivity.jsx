@@ -20,33 +20,24 @@ const formatDuration = (mins) => {
   return `${h}h ${m}m`;
 };
 
-const StatusBadge = ({ status }) => {
+const StatusBadge = ({ status, isOnBreak }) => {
+  if (isOnBreak) {
+    return (
+      <span className="status-badge break">
+        <span className="badge-dot" />
+        On Break
+      </span>
+    );
+  }
   const map = {
     active:      { label: 'Active',      cls: 'active' },
     idle:        { label: 'Idle',        cls: 'idle' },
   };
   const { label, cls } = map[status] || { label: status, cls: 'idle' };
   
-  const styles = {
-    active: { bg: '#dcfce7', color: '#16a34a' },
-    idle: { bg: '#fef9c3', color: '#d97706' },
-  };
-  
-  const currentStyle = styles[cls] || styles.idle;
-  
   return (
-    <span style={{ 
-      background: currentStyle.bg, 
-      color: currentStyle.color,
-      padding: '4px 10px',
-      borderRadius: '20px',
-      fontSize: '12px',
-      fontWeight: 600,
-      display: 'inline-flex',
-      alignItems: 'center',
-      gap: '4px'
-    }}>
-      <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: currentStyle.color }}></span>
+    <span className={`status-badge ${cls}`}>
+      <span className="badge-dot" />
       {label}
     </span>
   );
@@ -111,10 +102,9 @@ const AdminCurrentActivity = () => {
             </div>
             
             <button 
-              className="dash-btn" 
+              className="dash-btn secondary" 
               onClick={() => fetchData(true)}
               disabled={refreshing}
-              style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#f1f5f9', color: '#475569', border: '1px solid #e2e8f0' }}
             >
               <RefreshCw size={14} className={refreshing ? "spin-animation" : ""} /> 
               {refreshing ? 'Refreshing...' : 'Refresh'}
@@ -124,47 +114,47 @@ const AdminCurrentActivity = () => {
           {error && <div className="error-banner">{error}</div>}
           
           <div className="manager-overview-panel" style={{ padding: '20px' }}>
-            <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-               <Activity size={18} style={{ color: '#2563eb' }} />
+            <div style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+               <Activity size={18} style={{ color: 'var(--accent-blue)' }} />
                <h3 className="manager-overview-heading" style={{ margin: 0, border: 'none', padding: 0 }}>Active & Idle Sessions</h3>
             </div>
 
             {loading ? (
               <div className="dash-loading" style={{ padding: '40px' }}>Loading activity...</div>
             ) : sessions.length === 0 ? (
-              <div style={{ padding: '60px 20px', textAlign: 'center', color: '#64748b' }}>
-                <Activity size={40} style={{ opacity: 0.2, margin: '0 auto 16px' }} />
-                <h3 style={{ margin: '0 0 8px', color: '#475569' }}>No Active Sessions</h3>
+              <div style={{ padding: '60px 20px', textAlign: 'center', color: 'var(--text-muted)' }}>
+                <Activity size={40} style={{ opacity: 0.35, margin: '0 auto 16px' }} />
+                <h3 style={{ margin: '0 0 8px', color: 'var(--text-secondary)' }}>No Active Sessions</h3>
                 <p style={{ margin: 0, fontSize: '14px' }}>No employees are currently working or idle.</p>
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
                 {sessions.map(session => (
-                  <div key={session._id} style={{ border: '1px solid #e2e8f0', borderRadius: '8px', padding: '16px', background: session.status === 'active' ? '#fafcff' : '#fffdf5' }}>
+                  <div key={session._id} className={`activity-session-card ${session.status === 'active' ? 'activity-session-card--active' : 'activity-session-card--idle'}`}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
                       <div>
-                        <h4 style={{ margin: '0 0 4px', fontSize: '15px', color: '#0f172a' }}>{session.user?.name || 'Unknown'}</h4>
-                        <div style={{ fontSize: '12px', color: '#64748b' }}>{session.user?.department || 'No Dept'}</div>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '15px', color: 'var(--text-primary)' }}>{session.user?.name || 'Unknown'}</h4>
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{session.user?.department || 'No Dept'}</div>
                       </div>
                       <StatusBadge status={session.status} />
                     </div>
                     
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', fontSize: '13px', background: '#ffffff', padding: '12px', borderRadius: '6px', border: '1px solid #f1f5f9' }}>
+                    <div className="activity-session-metrics">
                        <div>
-                         <div style={{ color: '#94a3b8', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Started</div>
-                         <div style={{ fontWeight: 500, color: '#475569' }}>{formatTime(session.startTime)}</div>
+                         <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Started</div>
+                         <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{formatTime(session.startTime)}</div>
                        </div>
                        <div>
-                         <div style={{ color: '#94a3b8', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Last Activity</div>
-                         <div style={{ fontWeight: 500, color: '#475569' }}>{formatTime(session.lastActivityAt)}</div>
+                         <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Last Activity</div>
+                         <div style={{ fontWeight: 500, color: 'var(--text-primary)' }}>{formatTime(session.lastActivityAt)}</div>
                        </div>
                        <div>
-                         <div style={{ color: '#94a3b8', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Active Time</div>
-                         <div style={{ fontWeight: 500, color: '#16a34a' }}>{formatDuration(session.activeDuration)}</div>
+                         <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Active Time</div>
+                         <div style={{ fontWeight: 600, color: 'var(--status-active-text)' }}>{formatDuration(session.activeDuration)}</div>
                        </div>
                        <div>
-                         <div style={{ color: '#94a3b8', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Idle Time</div>
-                         <div style={{ fontWeight: 500, color: '#d97706' }}>{formatDuration(session.idleDuration)}</div>
+                         <div style={{ color: 'var(--text-muted)', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>Idle Time</div>
+                         <div style={{ fontWeight: 600, color: 'var(--status-idle-text)' }}>{formatDuration(session.idleDuration)}</div>
                        </div>
                     </div>
                   </div>

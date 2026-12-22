@@ -182,11 +182,11 @@ const AdminEmployees = () => {
               <h1 className="dashboard-title">All Employees</h1>
               <p className="dashboard-subtitle">Organization-wide user directory</p>
             </div>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <button onClick={openAddEmployee} className="dash-btn primary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <button onClick={openAddEmployee} className="dash-btn primary">
                 <Plus size={16} /> Add Employee
               </button>
-              <button onClick={openAddManager} className="dash-btn" style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#334155', color: '#fff' }}>
+              <button onClick={openAddManager} className="dash-btn dark">
                 <Plus size={16} /> Add Manager
               </button>
             </div>
@@ -194,26 +194,27 @@ const AdminEmployees = () => {
 
           {error && <div className="dash-error" style={{ marginBottom: '16px' }}>{error}</div>}
           {successMsg && (
-             <div className="dash-info" style={{ backgroundColor: '#f0fdf4', borderColor: '#bbf7d0', color: '#166534', marginBottom: '16px' }}>
+             <div className="dash-success">
                 <CheckCircle2 size={15} /> {successMsg}
              </div>
           )}
           
           <div className="manager-overview-panel" style={{ padding: '0', overflow: 'hidden' }}>
-            <div style={{ padding: '20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                 <Users size={18} style={{ color: '#64748b' }} />
+                 <Users size={18} style={{ color: 'var(--text-muted)' }} />
                  <h3 className="manager-overview-heading" style={{ margin: 0, border: 'none', padding: 0 }}>Directory</h3>
               </div>
               
               <div style={{ position: 'relative' }}>
-                <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
                 <input 
                   type="text" 
                   placeholder="Search organization..." 
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  style={{ padding: '8px 12px 8px 32px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '13px', width: '250px' }}
+                  className="dash-input"
+                  style={{ paddingLeft: '32px', width: '250px' }}
                 />
               </div>
             </div>
@@ -221,68 +222,68 @@ const AdminEmployees = () => {
             {loading ? (
               <div className="dash-loading" style={{ padding: '40px' }}>Loading directory...</div>
             ) : filteredEmployees.length === 0 ? (
-              <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+              <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
                 No users found.
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+                <table className="dash-table">
                   <thead>
-                    <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#475569', background: '#f8fafc' }}>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Name</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Email</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Role</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Department</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Manager</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Status</th>
-                      <th style={{ padding: '12px 20px', fontWeight: 600 }}>Actions</th>
+                    <tr>
+                      <th style={{ padding: '12px 20px' }}>Name</th>
+                      <th style={{ padding: '12px 20px' }}>Email</th>
+                      <th style={{ padding: '12px 20px' }}>Role</th>
+                      <th style={{ padding: '12px 20px' }}>Department</th>
+                      <th style={{ padding: '12px 20px' }}>Manager</th>
+                      <th style={{ padding: '12px 20px' }}>Status</th>
+                      <th style={{ padding: '12px 20px' }}>Actions</th>
                     </tr>
                   </thead>
                   <tbody>
                     {filteredEmployees.map(emp => (
-                      <tr key={emp._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '12px 20px', fontWeight: 500, color: '#0f172a' }}>{emp.name}</td>
-                        <td style={{ padding: '12px 20px', color: '#475569' }}>{emp.email}</td>
-                        <td style={{ padding: '12px 20px', color: '#475569', textTransform: 'capitalize' }}>
-                          <span style={{ fontWeight: emp.role === 'manager' ? '600' : '400', color: emp.role === 'manager' ? '#4338ca' : 'inherit' }}>
+                      <tr key={emp._id}>
+                        <td className="cell-primary" style={{ padding: '12px 20px', fontWeight: 500 }}>{emp.name}</td>
+                        <td style={{ padding: '12px 20px' }}>{emp.email}</td>
+                        <td style={{ padding: '12px 20px', textTransform: 'capitalize' }}>
+                          <span style={{ fontWeight: emp.role === 'manager' ? '600' : '400', color: emp.role === 'manager' ? 'var(--accent-indigo-text)' : 'inherit' }}>
                             {emp.role}
                           </span>
                         </td>
-                        <td style={{ padding: '12px 20px', color: '#475569' }}>
+                        <td style={{ padding: '12px 20px' }}>
                           {emp.department ? (
-                             <span style={{ background: '#f1f5f9', padding: '2px 8px', borderRadius: '12px', fontSize: '12px' }}>
+                             <span className="dept-pill">
                                {emp.department}
                              </span>
                           ) : (
-                            <span style={{ color: '#cbd5e1' }}>—</span>
+                            <span style={{ color: 'var(--text-muted)' }}>—</span>
                           )}
                         </td>
-                        <td style={{ padding: '12px 20px', color: '#475569' }}>
+                        <td style={{ padding: '12px 20px' }}>
                           {emp.role === 'manager' ? (
-                            <span style={{ color: '#cbd5e1' }}>N/A</span>
+                            <span style={{ color: 'var(--text-muted)' }}>N/A</span>
                           ) : emp.manager ? (
                             emp.manager.name
                           ) : (
-                            <span style={{ color: '#cbd5e1' }}>Unassigned</span>
+                            <span style={{ color: 'var(--text-muted)' }}>Unassigned</span>
                           )}
                         </td>
                         <td style={{ padding: '12px 20px' }}>
                           {emp.isActive ? (
-                             <span style={{ color: '#16a34a', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a' }}></span> Active
+                             <span style={{ color: 'var(--status-active-text)', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-active-text)' }}></span> Active
                              </span>
                           ) : (
-                             <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#dc2626' }}></span> Inactive
+                             <span style={{ color: 'var(--status-ended-text)', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-ended-text)' }}></span> Inactive
                              </span>
                           )}
                         </td>
                         <td style={{ padding: '12px 20px' }}>
                           <div style={{ display: 'flex', gap: '8px' }}>
-                            <button onClick={() => openEditUser(emp)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#3b82f6' }} title="Edit">
+                            <button onClick={() => openEditUser(emp)} className="dash-icon-btn" style={{ color: 'var(--accent-blue)' }} title="Edit" aria-label={`Edit ${emp.name}`}>
                               <Edit2 size={16} />
                             </button>
-                            <button onClick={() => toggleUserStatus(emp._id, emp.isActive)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: emp.isActive ? '#ef4444' : '#10b981' }} title={emp.isActive ? "Deactivate" : "Activate"}>
+                            <button onClick={() => toggleUserStatus(emp._id, emp.isActive)} className="dash-icon-btn" style={{ color: emp.isActive ? 'var(--error-text)' : 'var(--status-active-text)' }} title={emp.isActive ? "Deactivate" : "Activate"} aria-label={emp.isActive ? `Deactivate ${emp.name}` : `Activate ${emp.name}`}>
                               {emp.isActive ? <ShieldOff size={16} /> : <Shield size={16} />}
                             </button>
                           </div>
@@ -298,29 +299,29 @@ const AdminEmployees = () => {
 
         {/* Add Employee Modal */}
         {showAddEmployee && (
-          <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-            <div className="modal-content" style={{ background: '#fff', padding: '24px', borderRadius: '8px', width: '400px', maxWidth: '90%' }}>
-              <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '18px' }}>Add Employee</h2>
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2>Add Employee</h2>
               <form onSubmit={handleAddEmployee}>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Name *</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Email *</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Email *</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Password *</label>
-                  <input type="password" name="password" value={formData.password} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Password *</label>
+                  <input type="password" name="password" value={formData.password} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Department</label>
-                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Department</label>
+                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '24px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Assign Manager</label>
-                  <select name="manager" value={formData.manager} onChange={handleInputChange} style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
+                  <label className="dash-label">Assign Manager</label>
+                  <select name="manager" value={formData.manager} onChange={handleInputChange} className="dash-select" style={{ width: '100%' }}>
                     <option value="">Unassigned</option>
                     {managersList.map(m => (
                       <option key={m._id} value={m._id}>{m.name} ({m.department || 'No dept'})</option>
@@ -328,7 +329,7 @@ const AdminEmployees = () => {
                   </select>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                  <button type="button" onClick={() => setShowAddEmployee(false)} style={{ padding: '8px 16px', background: '#e2e8f0', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
+                  <button type="button" onClick={() => setShowAddEmployee(false)} className="dash-btn secondary">Cancel</button>
                   <button type="submit" className="dash-btn primary">Save Employee</button>
                 </div>
               </form>
@@ -338,29 +339,29 @@ const AdminEmployees = () => {
 
         {/* Add Manager Modal */}
         {showAddManager && (
-          <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-            <div className="modal-content" style={{ background: '#fff', padding: '24px', borderRadius: '8px', width: '400px', maxWidth: '90%' }}>
-              <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '18px' }}>Add Manager</h2>
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2>Add Manager</h2>
               <form onSubmit={handleAddManager}>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Name *</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Email *</label>
-                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Email *</label>
+                  <input type="email" name="email" value={formData.email} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Password *</label>
-                  <input type="password" name="password" value={formData.password} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Password *</label>
+                  <input type="password" name="password" value={formData.password} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '24px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Department</label>
-                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Department</label>
+                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                  <button type="button" onClick={() => setShowAddManager(false)} style={{ padding: '8px 16px', background: '#e2e8f0', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
-                  <button type="submit" className="dash-btn primary" style={{ background: '#334155' }}>Save Manager</button>
+                  <button type="button" onClick={() => setShowAddManager(false)} className="dash-btn secondary">Cancel</button>
+                  <button type="submit" className="dash-btn dark">Save Manager</button>
                 </div>
               </form>
             </div>
@@ -369,26 +370,26 @@ const AdminEmployees = () => {
 
         {/* Edit User Modal */}
         {showEditUser && editingUser && (
-          <div className="modal-overlay" style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
-            <div className="modal-content" style={{ background: '#fff', padding: '24px', borderRadius: '8px', width: '400px', maxWidth: '90%' }}>
-              <h2 style={{ marginTop: 0, marginBottom: '20px', fontSize: '18px' }}>Edit {editingUser.role === 'manager' ? 'Manager' : 'Employee'}</h2>
+          <div className="modal-overlay">
+            <div className="modal-content">
+              <h2>Edit {editingUser.role === 'manager' ? 'Manager' : 'Employee'}</h2>
               <form onSubmit={handleEditUser}>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Name *</label>
-                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Name *</label>
+                  <input type="text" name="name" value={formData.name} onChange={handleInputChange} required className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500, color: '#94a3b8' }}>Email (Cannot be changed)</label>
-                  <input type="email" value={editingUser.email} disabled style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px', backgroundColor: '#f1f5f9', color: '#64748b' }} />
+                  <label className="dash-label" style={{ color: 'var(--text-muted)' }}>Email (Cannot be changed)</label>
+                  <input type="email" value={editingUser.email} disabled className="dash-input" style={{ width: '100%' }} />
                 </div>
                 <div style={{ marginBottom: '16px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Department</label>
-                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }} />
+                  <label className="dash-label">Department</label>
+                  <input type="text" name="department" value={formData.department} onChange={handleInputChange} className="dash-input" style={{ width: '100%' }} />
                 </div>
                 {editingUser.role === 'employee' && (
                   <div style={{ marginBottom: '24px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontSize: '14px', fontWeight: 500 }}>Assign Manager</label>
-                    <select name="manager" value={formData.manager} onChange={handleInputChange} style={{ width: '100%', padding: '8px', border: '1px solid #cbd5e1', borderRadius: '4px' }}>
+                    <label className="dash-label">Assign Manager</label>
+                    <select name="manager" value={formData.manager} onChange={handleInputChange} className="dash-select" style={{ width: '100%' }}>
                       <option value="">Unassigned</option>
                       {managersList.map(m => (
                         <option key={m._id} value={m._id}>{m.name} ({m.department || 'No dept'})</option>
@@ -397,7 +398,7 @@ const AdminEmployees = () => {
                   </div>
                 )}
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                  <button type="button" onClick={() => setShowEditUser(false)} style={{ padding: '8px 16px', background: '#e2e8f0', border: 'none', borderRadius: '4px', cursor: 'pointer' }}>Cancel</button>
+                  <button type="button" onClick={() => setShowEditUser(false)} className="dash-btn secondary">Cancel</button>
                   <button type="submit" className="dash-btn primary">Save Changes</button>
                 </div>
               </form>

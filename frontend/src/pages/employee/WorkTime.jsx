@@ -158,44 +158,22 @@ const WorkTime = () => {
                 </div>
               </div>
             ) : (
-              <div style={{ marginTop: '14px', fontSize: '13px', color: '#64748b' }}>
+              <div style={{ marginTop: '14px', fontSize: '13px', color: 'var(--text-muted)' }}>
                 No active work session found. Start a session from the Dashboard.
               </div>
             )}
 
             {/* Controls */}
-            {sessionActive && (
+            {sessionActive && sessionStatus === 'idle' && (
               <div className="btn-row">
-                {sessionStatus === 'active' && (
-                  <button
-                    className="dash-btn warning"
-                    onClick={() => handleActivity('idle')}
-                    disabled={loadingActivity}
-                    id="wt-btn-mark-idle"
-                  >
-                    <Pause size={14} />
-                    {loadingActivity ? 'Updating…' : 'Mark Idle'}
-                  </button>
-                )}
-                {sessionStatus === 'idle' && (
-                  <button
-                    className="dash-btn success"
-                    onClick={() => handleActivity('active')}
-                    disabled={loadingActivity}
-                    id="wt-btn-mark-active"
-                  >
-                    <Play size={14} />
-                    {loadingActivity ? 'Updating…' : 'Mark Active'}
-                  </button>
-                )}
                 <button
-                  className="dash-btn danger"
-                  onClick={handleEnd}
-                  disabled={loadingEnd}
-                  id="wt-btn-end-work"
+                  className="dash-btn success"
+                  onClick={() => handleActivity('active')}
+                  disabled={loadingActivity}
+                  id="wt-btn-mark-active"
                 >
-                  <Square size={14} />
-                  {loadingEnd ? 'Ending…' : 'End Work'}
+                  <Play size={14} />
+                  {loadingActivity ? 'Updating…' : 'Mark Active'}
                 </button>
               </div>
             )}

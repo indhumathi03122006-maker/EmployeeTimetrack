@@ -49,6 +49,11 @@ const getTeamCurrentActivity = async () => {
   return response.data;
 };
 
+const getLiveTeamActivities = async () => {
+  const response = await axios.get(`${API_URL}/live-activity`, getAuthHeaders());
+  return response.data;
+};
+
 const getTeamReports = async (startDate, endDate, employeeId) => {
   let url = `${API_URL}/reports`;
   const params = new URLSearchParams();
@@ -61,13 +66,35 @@ const getTeamReports = async (startDate, endDate, employeeId) => {
   return response.data;
 };
 
+const getTeamAppActivity = async (date, employeeId) => {
+  const params = new URLSearchParams();
+  if (date) params.append('date', date);
+  if (employeeId) params.append('employeeId', employeeId);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const response = await axios.get(`${API_URL}/app-activity${query}`, getAuthHeaders());
+  return response.data;
+};
+
+const getTeamAnalytics = async (year, month, employeeId) => {
+  const params = new URLSearchParams();
+  if (year) params.append('year', year);
+  if (month) params.append('month', month);
+  if (employeeId) params.append('employeeId', employeeId);
+  const query = params.toString() ? `?${params.toString()}` : '';
+  const response = await axios.get(`${API_URL}/team-analytics${query}`, getAuthHeaders());
+  return response.data;
+};
+
 const managerService = {
   getDashboardSummary,
   getTeamMembers,
   getTeamAttendance,
   getTeamWorkSessions,
   getTeamCurrentActivity,
-  getTeamReports
+  getLiveTeamActivities,
+  getTeamReports,
+  getTeamAppActivity,
+  getTeamAnalytics
 };
 
 export default managerService;

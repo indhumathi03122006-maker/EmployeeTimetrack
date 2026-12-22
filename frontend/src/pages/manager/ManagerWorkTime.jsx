@@ -33,23 +33,8 @@ const StatusBadge = ({ status }) => {
   };
   const { label, cls } = map[status] || { label: status, cls: 'ended' };
   
-  const styles = {
-    active: { bg: '#dcfce7', color: '#16a34a' },
-    idle: { bg: '#fef9c3', color: '#d97706' },
-    ended: { bg: '#f1f5f9', color: '#64748b' }
-  };
-  
-  const currentStyle = styles[cls] || styles.ended;
-  
   return (
-    <span style={{ 
-      background: currentStyle.bg, 
-      color: currentStyle.color,
-      padding: '4px 10px',
-      borderRadius: '20px',
-      fontSize: '12px',
-      fontWeight: 600
-    }}>
+    <span className={`status-badge ${cls}`}>
       {label}
     </span>
   );
@@ -118,14 +103,14 @@ const ManagerWorkTime = () => {
         {error && <div className="error-banner">{error}</div>}
         
         <div className="dash-card">
-          <div className="dash-card-header" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', marginBottom: '16px' }}>
+          <div className="dash-card-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-               <Timer size={18} style={{ color: '#64748b' }} />
+               <Timer size={18} style={{ color: 'var(--text-muted)' }} />
                <h3 className="dash-card-title" style={{ margin: 0 }}>Work Session Log</h3>
             </div>
             
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-              <span style={{ fontSize: '13px', color: '#64748b' }}>From:</span>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>From:</span>
               <input 
                 type="date" 
                 value={startDate}
@@ -133,7 +118,7 @@ const ManagerWorkTime = () => {
                 className="dash-input"
                 style={{ padding: '6px 10px', width: 'auto' }}
               />
-              <span style={{ fontSize: '13px', color: '#64748b' }}>To:</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>To:</span>
               <input 
                 type="date" 
                 value={endDate}
@@ -147,35 +132,37 @@ const ManagerWorkTime = () => {
           {loading ? (
             <div className="dash-loading">Loading work sessions...</div>
           ) : sessions.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No work sessions found for the selected date range.
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+              <table className="dash-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Employee</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Date</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Start Time</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>End Time</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Active</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Idle</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Status</th>
+                  <tr>
+                    <th style={{ padding: '12px' }}>Employee</th>
+                    <th style={{ padding: '12px' }}>Date</th>
+                    <th style={{ padding: '12px' }}>Start Time</th>
+                    <th style={{ padding: '12px' }}>End Time</th>
+                    <th style={{ padding: '12px' }}>Active</th>
+                    <th style={{ padding: '12px' }}>Idle</th>
+                    <th style={{ padding: '12px' }}>Break</th>
+                    <th style={{ padding: '12px' }}>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {sessions.map(session => (
-                    <tr key={session._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px', fontWeight: 500, color: '#0f172a' }}>
+                    <tr key={session._id}>
+                      <td className="cell-primary" style={{ padding: '12px', fontWeight: 500 }}>
                         {session.user?.name || 'Unknown'}
-                        <div style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 400 }}>{session.user?.email}</div>
+                        <div className="cell-sub">{session.user?.email}</div>
                       </td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatDate(session.startTime)}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatTime(session.startTime)}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatTime(session.endTime)}</td>
-                      <td style={{ padding: '12px', color: '#475569', fontWeight: 500 }}>{formatDuration(session.activeDuration)}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatDuration(session.idleDuration)}</td>
+                      <td style={{ padding: '12px' }}>{formatDate(session.startTime)}</td>
+                      <td style={{ padding: '12px' }}>{formatTime(session.startTime)}</td>
+                      <td style={{ padding: '12px' }}>{formatTime(session.endTime)}</td>
+                      <td style={{ padding: '12px', fontWeight: 500 }}>{formatDuration(session.activeDuration)}</td>
+                      <td style={{ padding: '12px' }}>{formatDuration(session.idleDuration)}</td>
+                      <td style={{ padding: '12px' }}>{formatDuration(session.attendance?.breakDuration || 0)}</td>
                       <td style={{ padding: '12px' }}>
                         <StatusBadge status={session.status} />
                       </td>

@@ -77,7 +77,7 @@ function makeRequest(method, endpoint, token, body = null) {
 
     request.on('error', (error) => {
       console.log(`[DEBUG] makeRequest Network Error for ${endpoint}:`, error.message);
-      reject(new Error(`Network Error: ${error.message}`));
+      reject(new Error(`Cannot reach backend at ${config.BACKEND_URL} (${error.message})`));
     });
 
     if (bodyString) {

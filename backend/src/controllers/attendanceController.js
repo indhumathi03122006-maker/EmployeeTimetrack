@@ -1,5 +1,7 @@
 const Attendance = require('../models/Attendance');
 const WorkSession = require('../models/WorkSession');
+const ActivityLog = require('../models/ActivityLog');
+const { closeOpenAppUsage } = require('./appActivityController');
 const createNotification = require('../utils/createNotification');
 
 // Helper to get consistent today's date (server time, midnight)
@@ -36,6 +38,23 @@ const checkIn = async (req, res) => {
       status: 'present',
       workDuration: 0
     });
+
+    // Idempotently create/activate a WorkSession so Desktop Agent tracking starts automatically
+    const existingSession = await WorkSession.findOne({
+      user: userId,
+      status: { $in: ['active', 'idle'] }
+    });
+    if (!existingSession) {
+      await WorkSession.create({
+        user: userId,
+        attendance: newAttendance._id,
+        startTime: now,
+        status: 'active',
+        lastActivityAt: now,
+        activeDuration: 0,
+        idleDuration: 0
+      });
+    }
 
     // Fire notification (non-blocking — error is handled inside helper)
     createNotification(
@@ -91,6 +110,51 @@ const checkOut = async (req, res) => {
     }
 
     const now = new Date();
+
+    // Safely close any active AppUsageLog on checkout
+    await closeOpenAppUsage(userId, now);
+
+    // Safely close any active ActivityLog (e.g., Break or Official Work Activity)
+    const activeActivity = await ActivityLog.findOne({
+      user: userId,
+      status: 'active'
+    });
+    if (activeActivity) {
+      const activityMs = Math.max(0, now - activeActivity.startTime);
+      activeActivity.endTime = now;
+      activeActivity.duration = Math.floor(activityMs / (1000 * 60));
+      activeActivity.status = 'ended';
+      await activeActivity.save();
+    }
+
+    // Safely finalize any active/idle WorkSession
+    const activeSession = await WorkSession.findOne({
+      user: userId,
+      status: { $in: ['active', 'idle'] }
+    });
+    if (activeSession) {
+      if (activeSession.lastActivityAt) {
+        const elapsedMs = Math.max(0, now - activeSession.lastActivityAt);
+        const elapsedMinutes = Math.floor(elapsedMs / (1000 * 60));
+        if (activeSession.status === 'active') {
+          activeSession.activeDuration = (activeSession.activeDuration || 0) + elapsedMinutes;
+        } else if (activeSession.status === 'idle') {
+          activeSession.idleDuration = (activeSession.idleDuration || 0) + elapsedMinutes;
+        }
+        if (now > activeSession.lastActivityAt && (activeSession.status === 'active' || activeSession.status === 'idle')) {
+          activeSession.intervals = activeSession.intervals || [];
+          activeSession.intervals.push({
+            status: activeSession.status,
+            startTime: activeSession.lastActivityAt,
+            endTime: now
+          });
+        }
+      }
+      activeSession.endTime = now;
+      activeSession.status = 'ended';
+      await activeSession.save();
+    }
+
     attendance.checkOut = now;
     
     // Calculate work duration in minutes

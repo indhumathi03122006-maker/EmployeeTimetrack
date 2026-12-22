@@ -153,6 +153,28 @@ const Attendance = () => {
                     </span>
                   </div>
                   <div className="attendance-row">
+                    <span className="attendance-label">Arrival Status</span>
+                    <span className="attendance-value" style={{ 
+                      color: todayAttendance.isLate ? 'var(--warning-text)' : 'var(--success-text)',
+                      fontWeight: '500'
+                    }}>
+                      {todayAttendance.isLate ? 'Late Arrival' : 'On Time'}
+                    </span>
+                  </div>
+                  <div className="attendance-row">
+                    <span className="attendance-label">Departure Status</span>
+                    <span className="attendance-value" style={{
+                      color: !todayAttendance.checkOut 
+                        ? 'var(--text-muted)' 
+                        : (todayAttendance.isEarlyCheckout ? 'var(--error-text)' : 'var(--success-text)'),
+                      fontWeight: '500'
+                    }}>
+                      {!todayAttendance.checkOut 
+                        ? 'Not Checked Out' 
+                        : (todayAttendance.isEarlyCheckout ? 'Early Checkout' : 'On Time')}
+                    </span>
+                  </div>
+                  <div className="attendance-row">
                     <span className="attendance-label">Work Duration</span>
                     <span className="attendance-value">{formatMinutes(todayAttendance.workDuration)}</span>
                   </div>
@@ -200,7 +222,7 @@ const Attendance = () => {
               </div>
 
               {history.length === 0 ? (
-                <p style={{ fontSize: '13px', color: '#64748b' }}>No past attendance records found.</p>
+                <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>No past attendance records found.</p>
               ) : (
                 <>
                   <div className="attendance-table-wrap">

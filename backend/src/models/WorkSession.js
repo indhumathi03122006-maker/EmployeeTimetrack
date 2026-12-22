@@ -37,6 +37,16 @@ const workSessionSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    intervals: {
+      type: [
+        {
+          status: { type: String, enum: ['active', 'idle'], required: true },
+          startTime: { type: Date, required: true },
+          endTime: { type: Date, required: true },
+        },
+      ],
+      default: [],
+    },
   },
   {
     timestamps: true,

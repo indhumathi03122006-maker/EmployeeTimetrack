@@ -34,8 +34,8 @@ const StatusBadge = ({ status }) => {
   
   if (status === 'not-started') {
       return (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#64748b', fontWeight: '500' }}>
-            <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#cbd5e1' }}></span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--status-notstarted-text)', fontWeight: '500' }}>
+            <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'var(--text-light)' }}></span>
             {label}
         </div>
       );
@@ -114,7 +114,7 @@ const CurrentActivity = () => {
         )}
 
         {successMsg && (
-           <div className="dash-info" style={{ backgroundColor: '#f0fdf4', borderColor: '#bbf7d0', color: '#166534' }}>
+           <div className="dash-success">
               <CheckCircle2 size={15} /> {successMsg}
            </div>
         )}
@@ -134,8 +134,8 @@ const CurrentActivity = () => {
 
             {sessionActive ? (
               <>
-                <div style={{ borderTop: '1px solid #e2e8f0', paddingTop: '16px', marginBottom: '20px' }}>
-                  <h3 style={{ fontSize: '14px', fontWeight: '600', color: '#334155', margin: '0 0 16px 0' }}>Work Session</h3>
+                <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '16px', marginBottom: '20px' }}>
+                  <h3 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--text-secondary)', margin: '0 0 16px 0' }}>Work Session</h3>
                   
                   <div className="attendance-row">
                     <span className="attendance-label">Start Time</span>
@@ -143,43 +143,20 @@ const CurrentActivity = () => {
                   </div>
                   <div className="attendance-row">
                     <span className="attendance-label">Active Time</span>
-                    <span className="attendance-value" style={{ color: '#15803d' }}>{formatMinutes(session.activeDuration)}</span>
+                    <span className="attendance-value" style={{ color: 'var(--status-active-text)' }}>{formatMinutes(session.activeDuration)}</span>
                   </div>
                   <div className="attendance-row">
                     <span className="attendance-label">Idle Time</span>
-                    <span className="attendance-value" style={{ color: '#a16207' }}>{formatMinutes(session.idleDuration)}</span>
+                    <span className="attendance-value" style={{ color: 'var(--status-idle-text)' }}>{formatMinutes(session.idleDuration)}</span>
                   </div>
                   <div className="attendance-row">
                     <span className="attendance-label">Current Status</span>
                     <span className="attendance-value" style={{ textTransform: 'capitalize' }}>{sessionStatus}</span>
                   </div>
                 </div>
-
-                <div className="btn-row">
-                  <button
-                    className="dash-btn success"
-                    onClick={() => handleActivity('active')}
-                    disabled={loadingActivity || sessionStatus === 'active'}
-                    id="ca-btn-mark-active"
-                    style={{ flex: 1 }}
-                  >
-                    <Play size={14} />
-                    {loadingActivity && sessionStatus !== 'active' ? 'Updating…' : 'Mark Active'}
-                  </button>
-                  <button
-                    className="dash-btn warning"
-                    onClick={() => handleActivity('idle')}
-                    disabled={loadingActivity || sessionStatus === 'idle'}
-                    id="ca-btn-mark-idle"
-                    style={{ flex: 1 }}
-                  >
-                    <Pause size={14} />
-                    {loadingActivity && sessionStatus !== 'idle' ? 'Updating…' : 'Mark Idle'}
-                  </button>
-                </div>
               </>
             ) : (
-               <div style={{ marginTop: '14px', fontSize: '14px', color: '#64748b', lineHeight: '1.5' }}>
+               <div style={{ marginTop: '14px', fontSize: '14px', color: 'var(--text-muted)', lineHeight: '1.5' }}>
                   <p style={{ marginBottom: '8px' }}>No active work session</p>
                   <p>Please start a work session from the Work Time page.</p>
                </div>

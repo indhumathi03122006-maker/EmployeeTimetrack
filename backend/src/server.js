@@ -8,6 +8,11 @@ const workSessionRoutes = require('./routes/workSessionRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const managerRoutes = require('./routes/managerRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const adminActivityRoutes = require('./routes/adminActivityRoutes');
+const adminAppClassificationRoutes = require('./routes/adminAppClassificationRoutes');
+const appActivityRoutes = require('./routes/appActivityRoutes');
+const activityRoutes = require('./routes/activityRoutes');
+const shiftRoutes = require('./routes/shiftRoutes');
 const agentRoutes = require('./routes/agentRoutes');
 
 const app = express();
@@ -28,6 +33,11 @@ app.use('/api/work-session', workSessionRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/manager', managerRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/admin/activities', adminActivityRoutes);
+app.use('/api/admin/app-classifications', adminAppClassificationRoutes);
+app.use('/api/app-activity', appActivityRoutes);
+app.use('/api/activities', activityRoutes);
+app.use('/api/shifts', shiftRoutes);
 app.use('/api/agent', agentRoutes);
 
 app.get('/api/health', (req, res) => {

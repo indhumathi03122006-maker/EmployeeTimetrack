@@ -1,8 +1,10 @@
 const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const { startActivityDetection } = require('./activity/activityDetector');
+const { getForegroundAppName } = require('./activity/appTracker');
 const workSessionApi = require('./api/workSessionApi');
 const agentApi = require('./api/agentApi');
+const appActivityApi = require('./api/appActivityApi');
 const config = require('./config');
 
 const fs = require('fs');
@@ -83,6 +85,10 @@ async function checkCurrentSession() {
       hasActiveSession = true;
       sendToUI('session-update', 'Active');
     } else {
+      if (hasActiveSession) {
+        const token = config.DEVELOPMENT_JWT;
+        if (token) appActivityApi.stopAppTracking(token).catch(() => {});
+      }
       hasActiveSession = false;
       sendToUI('session-update', 'No Active Work Session');
     }
@@ -165,6 +171,7 @@ async function handleProtocol(url) {
   
   if (url.startsWith('employee-track://open')) {
     logDebug('[Agent] Open requested (already paired)');
+    checkCurrentSession();
     return; 
   }
 
@@ -213,6 +220,9 @@ async function handleProtocol(url) {
 app.whenReady().then(() => {
   logDebug('[Agent] app.whenReady fired');
   if (gotTheLock) {
+    if (app.isPackaged) {
+      app.setLoginItemSettings({ openAtLogin: true });
+    }
     createWindow();
     logDebug('[Agent] createWindow called');
   }
@@ -236,6 +246,9 @@ app.whenReady().then(() => {
         if (status !== lastKnownStatus) {
           lastKnownStatus = status;
           syncActivityStatus(status);
+          if (status === 'idle' && config.DEVELOPMENT_JWT) {
+            appActivityApi.stopAppTracking(config.DEVELOPMENT_JWT).catch(() => {});
+          }
         }
       }
     });
@@ -258,6 +271,21 @@ app.whenReady().then(() => {
         }
       }
     }, 60000);
+
+    // 5. Foreground Application Tracking (Every 5 seconds while active)
+    setInterval(async () => {
+      if (!hasActiveSession || lastKnownStatus !== 'active') return;
+      const token = config.DEVELOPMENT_JWT;
+      if (!token) return;
+      try {
+        const appName = await getForegroundAppName();
+        if (appName) {
+          await appActivityApi.trackApp(token, appName);
+        }
+      } catch {
+        // Silent fail; will retry on next 5s poll
+      }
+    }, 5000);
 
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();

@@ -20,11 +20,11 @@ import '../employee/EmployeeDashboard.css';
 /* ── Helpers ─────────────────────────────────────────── */
 
 const TYPE_META = {
-  attendance:     { label: 'Attendance',     Icon: CalendarCheck, color: '#16a34a', bg: '#dcfce7' },
-  'work-session': { label: 'Work Session',   Icon: Activity,      color: '#0066cc', bg: '#eff6ff' },
-  activity:       { label: 'Activity',       Icon: Cpu,           color: '#d97706', bg: '#fef9c3' },
-  checkout:       { label: 'Checked Out',    Icon: LogOut,        color: '#dc2626', bg: '#fee2e2' },
-  system:         { label: 'System',         Icon: Bell,          color: '#6366f1', bg: '#ede9fe' },
+  attendance:     { label: 'Attendance',     Icon: CalendarCheck, color: 'var(--status-active-text)', bg: 'var(--status-active-bg)' },
+  'work-session': { label: 'Work Session',   Icon: Activity,      color: 'var(--info-text)',          bg: 'var(--info-bg)' },
+  activity:       { label: 'Activity',       Icon: Cpu,           color: 'var(--status-idle-text)',   bg: 'var(--status-idle-bg)' },
+  checkout:       { label: 'Checked Out',    Icon: LogOut,        color: 'var(--error-text)',         bg: 'var(--error-bg)' },
+  system:         { label: 'System',         Icon: Bell,          color: 'var(--system-text)',        bg: 'var(--system-bg)' },
 };
 
 const formatNotifDate = (dateStr) => {
@@ -81,7 +81,7 @@ const NotificationItem = ({ notif, onMarkRead, markingId }) => {
 
           {!notif.isRead ? (
             <button 
-              className="dash-btn notif-read-btn" 
+              className="dash-btn secondary notif-read-btn" 
               onClick={() => onMarkRead(notif._id)}
               disabled={isMarking}
             >
@@ -193,7 +193,7 @@ const ManagerNotifications = () => {
           </div>
           
           <button 
-            className="dash-btn notif-mark-all-btn"
+            className="dash-btn primary notif-mark-all-btn"
             onClick={handleMarkAllAsRead}
             disabled={unreadCount === 0 || markingAll || loading}
           >
@@ -214,8 +214,8 @@ const ManagerNotifications = () => {
           </div>
         ) : unreadCount === 0 && notifications.every(n => n.isRead) ? (
           <div className="notif-list">
-             <div style={{ textAlign: 'center', padding: '30px 20px', color: '#64748b', fontSize: '14px', background: '#f8fafc', borderRadius: '12px', marginBottom: '16px', border: '1px solid #e2e8f0' }}>
-               <CheckCheck size={24} style={{ opacity: 0.5, marginBottom: '10px' }} />
+             <div style={{ textAlign: 'center', padding: '30px 20px', color: 'var(--text-muted)', fontSize: '14px', background: 'var(--bg-subtle)', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--border-color)' }}>
+               <CheckCheck size={24} style={{ opacity: 0.7, marginBottom: '10px' }} />
                <br />
                All notifications have been read.
              </div>

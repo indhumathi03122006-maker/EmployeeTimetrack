@@ -7,7 +7,10 @@ const {
   getTeamAttendance,
   getTeamWorkSessions,
   getTeamCurrentActivity,
-  getTeamReports
+  getTeamReports,
+  getLiveTeamActivities,
+  getTeamAppActivity,
+  getTeamAnalytics
 } = require('../controllers/managerController');
 
 // Apply protection and manager authorization to all routes in this file
@@ -19,6 +22,9 @@ router.get('/employees', getTeamMembers);
 router.get('/attendance', getTeamAttendance);
 router.get('/work-time', getTeamWorkSessions);
 router.get('/current-activity', getTeamCurrentActivity);
+router.get('/live-activity', getLiveTeamActivities);
+router.get('/app-activity', getTeamAppActivity);
+router.get('/team-analytics', getTeamAnalytics);
 router.get('/reports', getTeamReports);
 
 module.exports = router;

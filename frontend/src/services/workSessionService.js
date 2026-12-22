@@ -76,9 +76,27 @@ const endWorkSession = async () => {
   }
 };
 
+// GET /api/work-session/my-monthly?year=YYYY&month=MM
+const getMonthlySummary = async (year, month) => {
+  try {
+    const response = await fetch(
+      `${BASE_URL}/my-monthly?year=${encodeURIComponent(year)}&month=${encodeURIComponent(month)}`,
+      {
+        method: 'GET',
+        headers: getAuthHeaders(),
+      }
+    );
+    const data = await handleResponse(response, 'Failed to fetch monthly work summary');
+    return data;
+  } catch (error) {
+    return handleFetchError(error);
+  }
+};
+
 export default {
   startWorkSession,
   updateActivity,
   getCurrentWorkSession,
   endWorkSession,
+  getMonthlySummary,
 };

@@ -5,7 +5,7 @@ import { ThemeContext } from '../../context/ThemeContext';
 import AdminSidebar from '../../components/AdminSidebar';
 import authService from '../../services/authService';
 import notificationService from '../../services/notificationService';
-import { Settings as SettingsIcon, User, Lock, Save, Monitor, Sun, Moon, Shield } from 'lucide-react';
+import { Settings as SettingsIcon, User, Lock, Save, Monitor, Sun, Moon, Shield, Clock } from 'lucide-react';
 import '../manager/ManagerDashboard.css';
 
 const AdminSettings = () => {
@@ -33,6 +33,80 @@ const AdminSettings = () => {
   const [passwordLoading, setPasswordLoading] = useState(false);
   const [passwordSuccessMsg, setPasswordSuccessMsg] = useState('');
   const [passwordErrorMsg, setPasswordErrorMsg] = useState('');
+
+  // Company Settings State
+  const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const [settingsLoading] = useState(false);
+  const [settingsSaving, setSettingsSaving] = useState(false);
+  const [settingsSuccessMsg, setSettingsSuccessMsg] = useState('');
+  const [settingsErrorMsg, setSettingsErrorMsg] = useState('');
+  const [companySettings, setCompanySettings] = useState(() => {
+    const defaults = {
+      workStartTime: '09:00',
+      workEndTime: '17:00',
+      workingDays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+      enableBreakSchedule: false,
+      breakSchedule: []
+    };
+    try {
+      const saved = localStorage.getItem('employeeTrack_companySettings');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object') {
+          return { ...defaults, ...parsed };
+        }
+      }
+    } catch {
+      // Ignore malformed localStorage entry
+    }
+    return defaults;
+  });
+
+  const handleSettingsChange = (e) => {
+    setCompanySettings({ ...companySettings, [e.target.name]: e.target.value });
+  };
+
+  const handleDayToggle = (day) => {
+    const current = companySettings.workingDays || [];
+    const updated = current.includes(day)
+      ? current.filter((d) => d !== day)
+      : [...current, day];
+    const sorted = updated.sort((a, b) => allDays.indexOf(a) - allDays.indexOf(b));
+    setCompanySettings({ ...companySettings, workingDays: sorted });
+  };
+
+  const handleSettingsSubmit = (e) => {
+    e.preventDefault();
+    setSettingsSaving(true);
+    setSettingsErrorMsg('');
+    setSettingsSuccessMsg('');
+
+    if (companySettings.enableBreakSchedule && companySettings.breakSchedule?.length > 0) {
+      const breaks = [...companySettings.breakSchedule].sort((a, b) => a.startTime.localeCompare(b.startTime));
+      for (let i = 0; i < breaks.length; i++) {
+        if (breaks[i].startTime >= breaks[i].endTime) {
+          setSettingsErrorMsg('Break start time must be before end time.');
+          setSettingsSaving(false);
+          return;
+        }
+        if (i > 0 && breaks[i].startTime < breaks[i - 1].endTime) {
+          setSettingsErrorMsg('Break slots cannot overlap.');
+          setSettingsSaving(false);
+          return;
+        }
+      }
+    }
+
+    try {
+      localStorage.setItem('employeeTrack_companySettings', JSON.stringify(companySettings));
+      setSettingsSuccessMsg('Company settings updated successfully.');
+      setTimeout(() => setSettingsSuccessMsg(''), 3000);
+    } catch (err) {
+      setSettingsErrorMsg(err.message || 'Failed to update company settings.');
+    } finally {
+      setSettingsSaving(false);
+    }
+  };
 
   useEffect(() => {
     const fetchNotifs = async () => {
@@ -195,45 +269,45 @@ const AdminSettings = () => {
                 <form onSubmit={handleProfileSubmit}>
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
                     <div>
-                      <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Name</label>
+                      <label className="dash-label">Name</label>
                       <input 
                         type="text" 
                         name="name"
                         value={formData.name}
                         onChange={handleChange}
-                        className="auth-input"
-                        style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '6px' }}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                         required
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Email (Read-only)</label>
+                      <label className="dash-label">Email (Read-only)</label>
                       <input 
                         type="email" 
                         value={user?.email || ''}
-                        className="auth-input"
-                        style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-hover)', color: 'var(--text-light)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'not-allowed' }}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                         readOnly
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Department</label>
+                      <label className="dash-label">Department</label>
                       <input 
                         type="text" 
                         name="department"
                         value={formData.department}
                         onChange={handleChange}
-                        className="auth-input"
-                        style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '6px' }}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Role (Read-only)</label>
+                      <label className="dash-label">Role (Read-only)</label>
                       <input 
                         type="text" 
                         value={(user?.role || '').charAt(0).toUpperCase() + (user?.role || '').slice(1)}
-                        className="auth-input"
-                        style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-hover)', color: 'var(--text-light)', border: '1px solid var(--border-color)', borderRadius: '6px', cursor: 'not-allowed' }}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                         readOnly
                       />
                     </div>
@@ -277,18 +351,21 @@ const AdminSettings = () => {
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button 
+                      type="button"
                       onClick={() => setThemePreference('light')}
-                      style={{ padding: '8px 12px', borderRadius: '8px', border: `1px solid ${themePreference === 'light' ? 'var(--accent-blue)' : 'var(--border-color)'}`, background: themePreference === 'light' ? 'var(--accent-blue-light)' : 'var(--bg-primary)', color: themePreference === 'light' ? 'var(--accent-blue)' : 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '500' }}>
+                      className={`theme-option-btn ${themePreference === 'light' ? 'active' : ''}`}>
                       <Sun size={14} /> Light
                     </button>
                     <button 
+                      type="button"
                       onClick={() => setThemePreference('dark')}
-                      style={{ padding: '8px 12px', borderRadius: '8px', border: `1px solid ${themePreference === 'dark' ? 'var(--accent-blue)' : 'var(--border-color)'}`, background: themePreference === 'dark' ? 'var(--accent-blue-light)' : 'var(--bg-primary)', color: themePreference === 'dark' ? 'var(--accent-blue)' : 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '500' }}>
+                      className={`theme-option-btn ${themePreference === 'dark' ? 'active' : ''}`}>
                       <Moon size={14} /> Dark
                     </button>
                     <button 
+                      type="button"
                       onClick={() => setThemePreference('system')}
-                      style={{ padding: '8px 12px', borderRadius: '8px', border: `1px solid ${themePreference === 'system' ? 'var(--accent-blue)' : 'var(--border-color)'}`, background: themePreference === 'system' ? 'var(--accent-blue-light)' : 'var(--bg-primary)', color: themePreference === 'system' ? 'var(--accent-blue)' : 'var(--text-secondary)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: '500' }}>
+                      className={`theme-option-btn ${themePreference === 'system' ? 'active' : ''}`}>
                       <Monitor size={14} /> System
                     </button>
                   </div>
@@ -321,39 +398,39 @@ const AdminSettings = () => {
               <form onSubmit={handlePasswordSubmit}>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '20px' }}>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Current Password</label>
+                    <label className="dash-label">Current Password</label>
                     <input 
                       type="password" 
                       name="currentPassword"
                       value={formData.currentPassword}
                       onChange={handleChange}
-                      className="auth-input"
-                      style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '6px' }}
+                      className="dash-input"
+                      style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                       required
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>New Password</label>
+                    <label className="dash-label">New Password</label>
                     <input 
                       type="password" 
                       name="newPassword"
                       value={formData.newPassword}
                       onChange={handleChange}
-                      className="auth-input"
-                      style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '6px' }}
+                      className="dash-input"
+                      style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                       required
                       minLength="6"
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', fontSize: '13px', fontWeight: '500', color: 'var(--text-muted)', marginBottom: '6px' }}>Confirm Password</label>
+                    <label className="dash-label">Confirm Password</label>
                     <input 
                       type="password" 
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleChange}
-                      className="auth-input"
-                      style={{ margin: 0, padding: '10px 12px', width: '100%', boxSizing: 'border-box', background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-color)', borderRadius: '6px' }}
+                      className="dash-input"
+                      style={{ margin: 0, padding: '10px 12px', width: '100%' }}
                       required
                       minLength="6"
                     />
@@ -366,6 +443,165 @@ const AdminSettings = () => {
                   </button>
                 </div>
               </form>
+            </div>
+
+            {/* ── Company Working Hours ──────────────────────────────────── */}
+            <div className="dash-card">
+              <div className="dash-card-header">
+                <div className="dash-card-icon"><Clock size={16} /></div>
+                <p className="dash-card-title">Company Working Hours</p>
+              </div>
+
+              <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginBottom: '16px' }}>
+                Set the default global working hours and days for the organization.
+              </p>
+
+              {settingsErrorMsg && (
+                <div className="dash-error" style={{ marginBottom: '16px' }}>
+                  {settingsErrorMsg}
+                </div>
+              )}
+              {settingsSuccessMsg && (
+                <div className="dash-info" style={{ marginBottom: '16px' }}>
+                  {settingsSuccessMsg}
+                </div>
+              )}
+
+              {settingsLoading ? (
+                <div className="dash-loading" style={{ minHeight: '100px' }}>Loading settings...</div>
+              ) : (
+                <form onSubmit={handleSettingsSubmit}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '20px', marginBottom: '20px' }}>
+                    <div>
+                      <label className="dash-label">Work Start Time</label>
+                      <input 
+                        type="time" 
+                        name="workStartTime"
+                        value={companySettings.workStartTime}
+                        onChange={handleSettingsChange}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="dash-label">Work End Time</label>
+                      <input 
+                        type="time" 
+                        name="workEndTime"
+                        value={companySettings.workEndTime}
+                        onChange={handleSettingsChange}
+                        className="dash-input"
+                        style={{ margin: 0, padding: '10px 12px', width: '100%' }}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div style={{ marginBottom: '20px' }}>
+                    <label className="dash-label" style={{ marginBottom: '8px' }}>Working Days</label>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                      {allDays.map(day => {
+                        const isSelected = (companySettings.workingDays || []).includes(day);
+                        return (
+                          <button
+                            key={day}
+                            type="button"
+                            onClick={() => handleDayToggle(day)}
+                            className={`day-toggle-btn ${isSelected ? 'active' : ''}`}
+                            style={{ borderRadius: '20px' }}
+                          >
+                            {day}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div style={{ marginTop: '24px', borderTop: '1px solid var(--border-light)', paddingTop: '20px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+                      <div>
+                        <h4 style={{ margin: '0 0 4px', fontSize: '14px', color: 'var(--text-primary)' }}>Break Schedule</h4>
+                        <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-muted)' }}>Configure designated break time slots for the company.</p>
+                      </div>
+                      <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer', gap: '8px' }}>
+                        <input 
+                          type="checkbox" 
+                          checked={companySettings.enableBreakSchedule || false}
+                          onChange={(e) => setCompanySettings({ ...companySettings, enableBreakSchedule: e.target.checked })}
+                          style={{ width: '16px', height: '16px', cursor: 'pointer' }}
+                        />
+                        <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--text-secondary)' }}>Enable</span>
+                      </label>
+                    </div>
+
+                    {companySettings.enableBreakSchedule && (
+                      <div style={{ background: 'var(--bg-hover)', padding: '16px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                        {(companySettings.breakSchedule || []).map((slot, index) => (
+                          <div key={index} style={{ display: 'flex', alignItems: 'flex-end', gap: '16px', marginBottom: '16px' }}>
+                            <div style={{ flex: 1 }}>
+                              <label className="dash-label" style={{ fontSize: '12px' }}>Break {index + 1} Start</label>
+                              <input 
+                                type="time" 
+                                value={slot.startTime}
+                                onChange={(e) => {
+                                  const updated = [...companySettings.breakSchedule];
+                                  updated[index].startTime = e.target.value;
+                                  setCompanySettings({ ...companySettings, breakSchedule: updated });
+                                }}
+                                className="dash-input"
+                                style={{ margin: 0, padding: '8px 12px', width: '100%' }}
+                                required
+                              />
+                            </div>
+                            <div style={{ flex: 1 }}>
+                              <label className="dash-label" style={{ fontSize: '12px' }}>End Time</label>
+                              <input 
+                                type="time" 
+                                value={slot.endTime}
+                                onChange={(e) => {
+                                  const updated = [...companySettings.breakSchedule];
+                                  updated[index].endTime = e.target.value;
+                                  setCompanySettings({ ...companySettings, breakSchedule: updated });
+                                }}
+                                className="dash-input"
+                                style={{ margin: 0, padding: '8px 12px', width: '100%' }}
+                                required
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = companySettings.breakSchedule.filter((_, i) => i !== index);
+                                setCompanySettings({ ...companySettings, breakSchedule: updated });
+                              }}
+                              className="dash-btn danger"
+                              style={{ padding: '8px 12px', marginBottom: '1px' }}
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        ))}
+                        
+                        <button
+                          type="button"
+                          onClick={() => setCompanySettings({ ...companySettings, breakSchedule: [...(companySettings.breakSchedule || []), { startTime: '12:00', endTime: '13:00' }] })}
+                          className="dash-btn secondary"
+                          style={{ fontSize: '13px', padding: '6px 12px' }}
+                        >
+                          + Add Break
+                        </button>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="btn-row" style={{ marginTop: '20px', borderTop: '1px solid var(--border-light)', paddingTop: '20px', justifyContent: 'flex-start' }}>
+                    <button type="submit" className="dash-btn primary" disabled={settingsSaving}>
+                      {settingsSaving ? 'Saving...' : 'Save Working Hours'}
+                    </button>
+                  </div>
+                </form>
+              )}
             </div>
 
             {/* ── Admin Controls ──────────────────────────────────── */}

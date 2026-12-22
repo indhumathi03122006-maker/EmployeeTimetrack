@@ -9,7 +9,7 @@ let memoryToken = '';
 
 function loadToken() {
   const { safeStorage } = require('electron');
-  
+
   if (fs.existsSync(TOKEN_FILE)) {
     try {
       const encrypted = fs.readFileSync(TOKEN_FILE);
@@ -25,7 +25,7 @@ function loadToken() {
       console.log('Error reading token file', e);
     }
   }
-  
+
   // Fallback
   if (fs.existsSync(FALLBACK_FILE)) {
     try {
@@ -35,14 +35,14 @@ function loadToken() {
       console.log('Error reading fallback file', e);
     }
   }
-  
+
   return memoryToken;
 }
 
 function saveToken(token) {
   const { safeStorage } = require('electron');
   memoryToken = token;
-  
+
   try {
     if (safeStorage && safeStorage.isEncryptionAvailable()) {
       const encrypted = safeStorage.encryptString(token);
@@ -55,8 +55,10 @@ function saveToken(token) {
   }
 }
 
+const PRODUCTION_BACKEND_URL = 'https://employeetrack.quantumqlabs.com';
+
 module.exports = {
-  BACKEND_URL: 'http://43.204.149.49',
+  BACKEND_URL: process.env.BACKEND_URL || (app.isPackaged ? PRODUCTION_BACKEND_URL : 'http://localhost:5000'),
   get DEVELOPMENT_JWT() {
     return loadToken();
   },

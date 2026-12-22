@@ -32,23 +32,8 @@ const StatusBadge = ({ status }) => {
   };
   const { label, cls } = map[status] || { label: status, cls: 'absent' };
   
-  // Custom styles for these badges since they might differ from employee dashboard
-  const styles = {
-    present: { bg: '#dcfce7', color: '#16a34a' },
-    absent: { bg: '#fee2e2', color: '#dc2626' }
-  };
-  
-  const currentStyle = styles[cls] || { bg: '#f1f5f9', color: '#64748b' };
-  
   return (
-    <span style={{ 
-      background: currentStyle.bg, 
-      color: currentStyle.color,
-      padding: '4px 10px',
-      borderRadius: '20px',
-      fontSize: '12px',
-      fontWeight: 600
-    }}>
+    <span className={`status-badge ${cls}`}>
       {label}
     </span>
   );
@@ -118,14 +103,14 @@ const ManagerAttendance = () => {
         {error && <div className="error-banner">{error}</div>}
         
         <div className="dash-card">
-          <div className="dash-card-header" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', marginBottom: '16px' }}>
+          <div className="dash-card-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-               <CalendarCheck size={18} style={{ color: '#64748b' }} />
+               <CalendarCheck size={18} style={{ color: 'var(--text-muted)' }} />
                <h3 className="dash-card-title" style={{ margin: 0 }}>Attendance Log</h3>
             </div>
             
-            <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-              <span style={{ fontSize: '13px', color: '#64748b' }}>From:</span>
+            <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>From:</span>
               <input 
                 type="date" 
                 value={startDate}
@@ -133,7 +118,7 @@ const ManagerAttendance = () => {
                 className="dash-input"
                 style={{ padding: '6px 10px', width: 'auto' }}
               />
-              <span style={{ fontSize: '13px', color: '#64748b' }}>To:</span>
+              <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>To:</span>
               <input 
                 type="date" 
                 value={endDate}
@@ -147,33 +132,55 @@ const ManagerAttendance = () => {
           {loading ? (
             <div className="dash-loading">Loading attendance records...</div>
           ) : attendance.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No attendance records found for the selected date range.
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+              <table className="dash-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Employee</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Date</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Check In</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Check Out</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Duration</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Status</th>
+                  <tr>
+                    <th style={{ padding: '12px' }}>Employee</th>
+                    <th style={{ padding: '12px' }}>Date</th>
+                    <th style={{ padding: '12px' }}>Check In</th>
+                    <th style={{ padding: '12px' }}>Arrival</th>
+                    <th style={{ padding: '12px' }}>Check Out</th>
+                    <th style={{ padding: '12px' }}>Departure</th>
+                    <th style={{ padding: '12px' }}>Duration</th>
+                    <th style={{ padding: '12px' }}>Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {attendance.map(record => (
-                    <tr key={record._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px', fontWeight: 500, color: '#0f172a' }}>
+                    <tr key={record._id}>
+                      <td className="cell-primary" style={{ padding: '12px', fontWeight: 500 }}>
                         {record.user?.name || 'Unknown User'}
-                        <div style={{ fontSize: '12px', color: '#94a3b8', fontWeight: 400 }}>{record.user?.email}</div>
+                        <div className="cell-sub">{record.user?.email}</div>
                       </td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatDate(record.date)}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatTime(record.checkIn)}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{formatTime(record.checkOut)}</td>
-                      <td style={{ padding: '12px', color: '#475569', fontWeight: 500 }}>{formatMinutes(record.workDuration)}</td>
+                      <td style={{ padding: '12px' }}>{formatDate(record.date)}</td>
+                      <td style={{ padding: '12px' }}>{formatTime(record.checkIn)}</td>
+                      <td style={{ padding: '12px', fontSize: '13px' }}>
+                        {record.status === 'absent' ? (
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
+                        ) : record.isLate ? (
+                          <span style={{ color: 'var(--warning-text)', fontWeight: 500 }}>Late Arrival</span>
+                        ) : (
+                          <span style={{ color: 'var(--success-text)', fontWeight: 500 }}>On Time</span>
+                        )}
+                      </td>
+                      <td style={{ padding: '12px' }}>{formatTime(record.checkOut)}</td>
+                      <td style={{ padding: '12px', fontSize: '13px' }}>
+                        {record.status === 'absent' ? (
+                          <span style={{ color: 'var(--text-muted)' }}>—</span>
+                        ) : !record.checkOut ? (
+                          <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Not Checked Out</span>
+                        ) : record.isEarlyCheckout ? (
+                          <span style={{ color: 'var(--error-text)', fontWeight: 500 }}>Early Checkout</span>
+                        ) : (
+                          <span style={{ color: 'var(--success-text)', fontWeight: 500 }}>On Time</span>
+                        )}
+                      </td>
+                      <td style={{ padding: '12px', fontWeight: 500 }}>{formatMinutes(record.workDuration)}</td>
                       <td style={{ padding: '12px' }}>
                         <StatusBadge status={record.status} />
                       </td>

@@ -98,17 +98,23 @@ const getStatus = async (req, res) => {
     // Check if there's an active device that was seen in the last 2 minutes
     const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
 
-    const device = await AgentDevice.findOne({
-      user: userId,
-      isActive: true,
-      lastSeenAt: { $gt: twoMinutesAgo }
+    const [connectedDevice, registeredDevice] = await Promise.all([
+      AgentDevice.findOne({
+        user: userId,
+        isActive: true,
+        lastSeenAt: { $gt: twoMinutesAgo }
+      }).select('_id'),
+      AgentDevice.findOne({
+        user: userId,
+        isActive: true
+      }).select('_id')
+    ]);
+
+    res.json({
+      success: true,
+      connected: Boolean(connectedDevice),
+      registered: Boolean(registeredDevice)
     });
-
-    if (device) {
-      return res.json({ success: true, connected: true });
-    }
-
-    res.json({ success: true, connected: false });
   } catch (error) {
     console.error('[DEBUG] Error checking agent status:', error);
     res.status(500).json({ success: false, message: 'Server error checking status' });

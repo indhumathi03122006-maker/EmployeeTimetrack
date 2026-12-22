@@ -69,20 +69,21 @@ const ManagerEmployees = () => {
         {error && <div className="error-banner">{error}</div>}
         
         <div className="dash-card">
-          <div className="dash-card-header" style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: '16px', marginBottom: '16px' }}>
+          <div className="dash-card-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '16px', justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-               <Users size={18} style={{ color: '#64748b' }} />
+               <Users size={18} style={{ color: 'var(--text-muted)' }} />
                <h3 className="dash-card-title" style={{ margin: 0 }}>Directory</h3>
             </div>
             
             <div style={{ position: 'relative' }}>
-              <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+              <Search size={16} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
               <input 
                 type="text" 
                 placeholder="Search team..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                style={{ padding: '8px 12px 8px 32px', border: '1px solid #cbd5e1', borderRadius: '6px', fontSize: '13px', width: '200px' }}
+                className="dash-input"
+                style={{ paddingLeft: '32px', width: '200px' }}
               />
             </div>
           </div>
@@ -90,42 +91,42 @@ const ManagerEmployees = () => {
           {loading ? (
             <div className="dash-loading">Loading employees...</div>
           ) : filteredEmployees.length === 0 ? (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#64748b' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--text-muted)' }}>
               No employees found.
             </div>
           ) : (
             <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
+              <table className="dash-table">
                 <thead>
-                  <tr style={{ borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Name</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Email</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Department</th>
-                    <th style={{ padding: '12px', fontWeight: 600 }}>Account Status</th>
+                  <tr>
+                    <th style={{ padding: '12px' }}>Name</th>
+                    <th style={{ padding: '12px' }}>Email</th>
+                    <th style={{ padding: '12px' }}>Department</th>
+                    <th style={{ padding: '12px' }}>Account Status</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredEmployees.map(emp => (
-                    <tr key={emp._id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                      <td style={{ padding: '12px', fontWeight: 500, color: '#0f172a' }}>{emp.name}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>{emp.email}</td>
-                      <td style={{ padding: '12px', color: '#475569' }}>
+                    <tr key={emp._id}>
+                      <td className="cell-primary" style={{ padding: '12px', fontWeight: 500 }}>{emp.name}</td>
+                      <td style={{ padding: '12px' }}>{emp.email}</td>
+                      <td style={{ padding: '12px' }}>
                         {emp.department ? (
-                           <span style={{ background: '#f1f5f9', padding: '2px 8px', borderRadius: '12px', fontSize: '12px' }}>
+                           <span className="dept-pill">
                              {emp.department}
                            </span>
                         ) : (
-                          <span style={{ color: '#cbd5e1' }}>Unassigned</span>
+                          <span style={{ color: 'var(--text-muted)' }}>Unassigned</span>
                         )}
                       </td>
                       <td style={{ padding: '12px' }}>
                         {emp.isActive ? (
-                           <span style={{ color: '#16a34a', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a' }}></span> Active
+                           <span style={{ color: 'var(--status-active-text)', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-active-text)' }}></span> Active
                            </span>
                         ) : (
-                           <span style={{ color: '#dc2626', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#dc2626' }}></span> Inactive
+                           <span style={{ color: 'var(--status-ended-text)', fontSize: '12px', fontWeight: 500, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                              <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--status-ended-text)' }}></span> Inactive
                            </span>
                         )}
                       </td>
